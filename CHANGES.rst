@@ -42,6 +42,7 @@ Unreleased
   to your own CSS if your pages relied on it. Custom scripts that toggled the
   ``hidden`` class on ``.clear-helper`` should set ``element.hidden`` instead.
 * Removed Internet Explorer 6/7 workarounds from the stylesheet.
+* Added a Russian translation.
 
 2.0.0 (2026-11-14)
 ~~~~~~~~~~~~~~~~~~
