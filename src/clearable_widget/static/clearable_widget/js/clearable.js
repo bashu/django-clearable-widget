@@ -2,7 +2,7 @@
     "use strict";
 
     const toggle = (field, helper) => {
-        helper.classList.toggle("hidden", !field.value);
+        helper.hidden = !field.value;
     };
 
     const bind = (field) => {
@@ -13,7 +13,7 @@
         field.dataset.clearableBound = "true";
 
         helper.addEventListener("click", () => {
-            helper.classList.add("hidden");
+            helper.hidden = true;
             field.value = "";
             field.focus();
             const form = field.closest("form");
@@ -29,7 +29,7 @@
         });
 
         // Match the helper's visibility to the field's initial value, since
-        // it otherwise stays hidden (per the "hidden" class in the markup)
+        // it otherwise stays hidden (per the "hidden" attribute in the markup)
         // until the user's first keystroke -- wrong for pre-filled fields.
         toggle(field, helper);
     };

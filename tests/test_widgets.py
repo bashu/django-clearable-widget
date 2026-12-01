@@ -9,6 +9,7 @@ from django.http import HttpRequest
 
 import pytest
 from pytest_django import Settings
+from pytest_django.asserts import assertHTMLEqual
 
 from clearable_widget import widgets
 from clearable_widget.widgets import ClearableInput
@@ -52,9 +53,11 @@ class RecordingRenderer(DjangoTemplates):
 def test_render(value: str | None, expected_input: str) -> None:
     output = ClearableInput().render("field", value, {"id": "id_field"})
 
-    assert output == (
+    assertHTMLEqual(
+        output,
         f'<div class="clear-holder">{expected_input}'
-        '<span class="clear-helper hidden">X</span></div>'
+        '<button type="button" class="clear-helper" aria-label="Clear" hidden>'
+        '<span aria-hidden="true">×</span></button></div>',  # noqa: RUF001
     )
 
 
