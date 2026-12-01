@@ -1,0 +1,78 @@
+# Spec Delta
+
+## Purpose
+
+Provides a text input form widget with a clear control that empties the field,
+rendered through Django's form rendering and shipped with its own CSS and JS.
+
+## ADDED Requirements
+
+### Requirement: Rendered markup
+The widget SHALL render a text input wrapped in a container with the
+`clear-holder` class, followed by a clear control with the `clear-helper` and
+`hidden` classes. The input SHALL keep the name, value and attributes Django
+gives a plain text input, with the value HTML-escaped.
+
+#### Scenario: Field with a value
+- **WHEN** the widget is rendered with name `field`, value `test` and id `id_field`
+- **THEN** the output is a `clear-holder` container holding `<input type="text" name="field" value="test" id="id_field">` followed by the `clear-helper hidden` control
+
+#### Scenario: Empty field
+- **WHEN** the widget is rendered with value `None`
+- **THEN** the input has no `value` attribute
+
+#### Scenario: Value with HTML
+- **WHEN** the widget is rendered with value `<b>`
+- **THEN** the input's value is rendered as `&lt;b&gt;`
+
+### Requirement: Rendering through the form renderer
+The widget SHALL be rendered entirely by the form renderer it is given, or the
+project's `FORM_RENDERER` when none is given, including the wrapper template.
+
+#### Scenario: Custom renderer passed by the form
+- **WHEN** the widget is rendered with an explicit renderer
+- **THEN** that renderer renders the wrapper template
+
+#### Scenario: Project-level template override
+- **WHEN** `FORM_RENDERER` is `TemplatesSetting` and the project provides its own `clearable_widget/input.html`
+- **THEN** the widget is rendered with the project's template
+
+### Requirement: Overridable template context
+The wrapper template `clearable_widget/input.html` SHALL receive Django's
+standard widget context (`widget` with `name`, `value`, `attrs`, `type` and
+`template_name`), so an override can render the input itself.
+
+#### Scenario: Override renders the input from context
+- **WHEN** an overriding template uses `widget.name` and `widget.value`
+- **THEN** they hold the field's name and formatted value
+
+### Requirement: No static storage access on import
+Importing the package and loading the Django app SHALL NOT access static files
+storage, so the project starts regardless of whether static files have been
+collected.
+
+#### Scenario: Manifest storage before collectstatic
+- **WHEN** `ManifestStaticFilesStorage` is configured, `DEBUG` is `False` and no manifest exists
+- **THEN** `django.setup()` and importing `clearable_widget` succeed
+
+### Requirement: Declared static assets
+The widget SHALL declare its minified CSS (media `screen`) and JS as form media,
+with URLs resolved through the configured static files storage when the media is
+rendered.
+
+#### Scenario: Media rendered with default storage
+- **WHEN** a form using the widget renders `{{ form.media }}` with `STATIC_URL = "/static/"`
+- **THEN** the output links `/static/clearable_widget/css/clearable.min.css` for `screen` and `/static/clearable_widget/js/clearable.min.js`
+
+#### Scenario: Media rendered with manifest storage
+- **WHEN** `ManifestStaticFilesStorage` is configured, `DEBUG` is `False` and static files are collected
+- **THEN** the media URLs use the hashed file names from the manifest
+
+### Requirement: Standalone include templates
+The package SHALL keep providing `clearable_widget/clearable_widget_css.html`
+and `clearable_widget/clearable_widget_js.html`, which include the widget's CSS
+and JS on pages that do not render `{{ form.media }}`.
+
+#### Scenario: Including assets manually
+- **WHEN** a page includes both templates
+- **THEN** it links the same CSS and JS files the widget declares as media

@@ -1,1 +1,13 @@
-<div class="clear-holder">{{ widget }}<span class="clear-helper hidden">X</span></div>
+{% load i18n %}
+
+{% spaceless %}
+  <div class="clear-holder">
+    {% include "django/forms/widgets/input.html" %}
+    <button type="button"
+            class="clear-helper"
+            aria-label="{% translate "Clear" %}"
+            hidden>
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+{% endspaceless %}

@@ -31,6 +31,18 @@ check: lint typecheck test
 build:
     uv build
 
+static := "src/clearable_widget/static/clearable_widget"
+
+# Rebuild the minified JS and CSS (needs the minify CLI: https://github.com/tdewolff/minify).
+minify:
+    minify -o {{ static }}/js/clearable.min.js {{ static }}/js/clearable.js
+    minify -o {{ static }}/css/clearable.min.css {{ static }}/css/clearable.css
+
+# Compile the TypeScript source to js/clearable.js, then minify (needs tsc: https://www.typescriptlang.org).
+tsc:
+    tsc -p .
+    just minify
+
 # Remove build artifacts and caches.
 clean:
     rm -rf dist .pytest_cache .mypy_cache .ruff_cache .tox

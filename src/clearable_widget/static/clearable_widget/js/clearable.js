@@ -1,53 +1,52 @@
+"use strict";
+// js/clearable.js is compiled from ts/clearable.ts: edit the TypeScript and
+// run `just tsc`; do not edit the generated JavaScript by hand.
 (() => {
-    "use strict";
-
     const toggle = (field, helper) => {
-        helper.classList.toggle("hidden", !field.value);
+        helper.hidden = !field.value;
     };
-
     const bind = (field) => {
-        const helper = field.parentNode.querySelector(".clear-helper");
+        const holder = field.parentNode;
+        if (!holder) {
+            return;
+        }
+        const helper = holder.querySelector(".clear-helper");
         if (!helper || field.dataset.clearableBound) {
             return;
         }
         field.dataset.clearableBound = "true";
-
         helper.addEventListener("click", () => {
-            helper.classList.add("hidden");
+            helper.hidden = true;
             field.value = "";
             field.focus();
             const form = field.closest("form");
             if (form) {
-                form.dispatchEvent(
-                    new CustomEvent("cleared.clearable", { detail: field, bubbles: true }),
-                );
+                form.dispatchEvent(new CustomEvent("cleared.clearable", {
+                    detail: field,
+                    bubbles: true,
+                }));
             }
         });
-
         ["keyup", "change", "input"].forEach((type) => {
             field.addEventListener(type, () => toggle(field, helper));
         });
-
         // Match the helper's visibility to the field's initial value, since
-        // it otherwise stays hidden (per the "hidden" class in the markup)
+        // it otherwise stays hidden (per the "hidden" attribute in the markup)
         // until the user's first keystroke -- wrong for pre-filled fields.
         toggle(field, helper);
     };
-
     const clearable = (root) => {
-        (root || document).querySelectorAll(".clear-holder input").forEach(bind);
+        (root ?? document).querySelectorAll(".clear-holder input").forEach(bind);
     };
-
-    const ready = (fn) => {
+    const ready = (callback) => {
         if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", fn);
-        } else {
-            fn();
+            document.addEventListener("DOMContentLoaded", callback);
+        }
+        else {
+            callback();
         }
     };
-
     ready(() => clearable());
-
     // Exposed so consumers can (re-)bind fields added after page load, e.g.
     // a formset row inserted via AJAX: clearable(newRowElement).
     window.clearable = clearable;

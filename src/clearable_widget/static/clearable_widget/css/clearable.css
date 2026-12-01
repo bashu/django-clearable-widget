@@ -1,9 +1,6 @@
 .clear-holder {
   vertical-align: middle;
-  display: -moz-inline-stack;
   display: inline-block;
-  *display: inline;
-  zoom: 1;
 }
 
 .clear-holder input[type="text"],
@@ -13,8 +10,13 @@
 }
 
 .clear-helper {
+  /* Reset default button styles so the control looks like plain text. */
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
-  display: -moz-inline-stack;
   display: inline-block;
   font-weight: normal;
   vertical-align: middle;
@@ -23,6 +25,7 @@
   width: 24px;
 }
 
-.hidden {
+/* The display rule above would otherwise override the hidden attribute. */
+.clear-helper[hidden] {
   display: none;
 }

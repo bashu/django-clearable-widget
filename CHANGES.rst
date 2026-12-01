@@ -1,6 +1,49 @@
 Changes
 -------
 
+3.0.0 (2026-12-01)
+~~~~~~~~~~~~~~~~~~
+
+* Fixed a crash on startup with ``ManifestStaticFilesStorage`` and
+  ``DEBUG = False`` before ``collectstatic`` had run: the widget no longer
+  looks up its static file URLs when the package is imported, so every
+  ``manage.py`` command, including ``collectstatic`` itself, starts again.
+* The widget is now rendered by the form renderer (``FORM_RENDERER`` or the
+  renderer the form passes in), like Django's own widgets.
+* **Backwards incompatible** for projects that override
+  ``clearable_widget/input.html``: the template now gets Django's standard
+  widget context, where ``widget`` is a dict with ``name``, ``value``,
+  ``attrs`` and so on, instead of the already rendered input; ``name`` is
+  gone. Render the input by including Django's template, as the shipped
+  template does:
+
+  .. code-block:: html+django
+
+      {% load i18n %}
+
+      {% spaceless %}
+        <div class="clear-holder">
+          {% include "django/forms/widgets/input.html" %}
+          <button type="button" class="clear-helper" aria-label="{% translate "Clear" %}" hidden>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      {% endspaceless %}
+
+* **Backwards incompatible**: the clear control is now a
+  ``<button type="button">`` instead of a ``<span>``, so it can be reached and
+  pressed from the keyboard. It has a translatable ``aria-label`` ("Clear"),
+  and its ``×`` icon is hidden from screen readers. The stylesheet resets the
+  default button look; if you style ``.clear-helper`` yourself, check that
+  borders, background and padding still look right.
+* **Backwards incompatible**: the clear control is shown and hidden with the
+  ``hidden`` attribute instead of the ``hidden`` class. The widget's stylesheet
+  no longer defines a page-wide ``.hidden { display: none; }`` rule; add one
+  to your own CSS if your pages relied on it. Custom scripts that toggled the
+  ``hidden`` class on ``.clear-helper`` should set ``element.hidden`` instead.
+* Removed Internet Explorer 6/7 workarounds from the stylesheet.
+* Added a Russian translation.
+
 2.0.0 (2026-11-14)
 ~~~~~~~~~~~~~~~~~~
 
