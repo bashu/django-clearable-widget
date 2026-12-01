@@ -1,6 +1,32 @@
-import pytest
+import importlib
+import re
+from pathlib import Path
+from typing import Any
 
+from django.core.management import call_command
+from django.forms.renderers import DjangoTemplates
+from django.http import HttpRequest
+
+import pytest
+from pytest_django import Settings
+
+from clearable_widget import widgets
 from clearable_widget.widgets import ClearableInput
+
+
+class RecordingRenderer(DjangoTemplates):
+    def __init__(self) -> None:
+        super().__init__()
+        self.template_names: list[str] = []
+
+    def render(
+        self,
+        template_name: str,
+        context: dict[str, Any],
+        request: HttpRequest | None = None,
+    ) -> str:
+        self.template_names.append(template_name)
+        return super().render(template_name, context, request)
 
 
 @pytest.mark.parametrize(
@@ -28,5 +54,75 @@ def test_render(value: str | None, expected_input: str) -> None:
 
     assert output == (
         f'<div class="clear-holder">{expected_input}'
-        '<span class="clear-helper hidden">X</span></div>\n'
+        '<span class="clear-helper hidden">X</span></div>'
     )
+
+
+def test_import_before_collectstatic(settings: Settings, tmp_path: Path) -> None:
+    """With manifest storage and no manifest yet, even ``collectstatic`` must be able to start."""  # noqa: E501
+    settings.DEBUG = False
+    settings.STATIC_ROOT = tmp_path
+    settings.STORAGES = {
+        **settings.STORAGES,
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
+        },
+    }
+
+    importlib.reload(widgets)
+
+
+def test_media_urls() -> None:
+    media = f"{ClearableInput().media}"
+
+    assert (
+        '<link href="/static/clearable_widget/css/clearable.min.css" media="screen"'
+        in media
+    )
+    assert '<script src="/static/clearable_widget/js/clearable.min.js">' in media
+
+
+def test_media_urls_with_manifest_storage(settings: Settings, tmp_path: Path) -> None:
+    settings.DEBUG = False
+    settings.STATIC_ROOT = tmp_path
+    settings.STORAGES = {
+        **settings.STORAGES,
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
+        },
+    }
+    call_command("collectstatic", interactive=False, verbosity=0)
+
+    media = f"{ClearableInput().media}"
+
+    assert re.search(
+        r'href="/static/clearable_widget/css/clearable\.min\.[0-9a-f]{12}\.css" media="screen"',  # noqa: E501
+        media,
+    )
+    assert re.search(
+        r'src="/static/clearable_widget/js/clearable\.min\.[0-9a-f]{12}\.js"',
+        media,
+    )
+
+
+def test_render_uses_given_renderer() -> None:
+    renderer = RecordingRenderer()
+
+    ClearableInput().render("field", "test", renderer=renderer)
+
+    assert "clearable_widget/input.html" in renderer.template_names
+
+
+def test_render_uses_project_template_override(
+    settings: Settings,
+    tmp_path: Path,
+) -> None:
+    template_path = tmp_path / "clearable_widget" / "input.html"
+    template_path.parent.mkdir()
+    template_path.write_text("{{ widget.name }}={{ widget.value }}")
+    settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}]
+    settings.FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
+
+    output = ClearableInput().render("field", "test")
+
+    assert output == "field=test"

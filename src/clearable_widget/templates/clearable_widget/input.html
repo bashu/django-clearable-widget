@@ -1,1 +1,3 @@
-<div class="clear-holder">{{ widget }}<span class="clear-helper hidden">X</span></div>
+{% spaceless %}
+  <div class="clear-holder">{% include "django/forms/widgets/input.html" %}<span class="clear-helper hidden">X</span></div>
+{% endspaceless %}

@@ -1,6 +1,28 @@
 Changes
 -------
 
+Unreleased
+~~~~~~~~~~
+
+* Fixed a crash on startup with ``ManifestStaticFilesStorage`` and
+  ``DEBUG = False`` before ``collectstatic`` had run: the widget no longer
+  looks up its static file URLs when the package is imported, so every
+  ``manage.py`` command, including ``collectstatic`` itself, starts again.
+* The widget is now rendered by the form renderer (``FORM_RENDERER`` or the
+  renderer the form passes in), like Django's own widgets.
+* **Backwards incompatible** for projects that override
+  ``clearable_widget/input.html``: the template now gets Django's standard
+  widget context, where ``widget`` is a dict with ``name``, ``value``,
+  ``attrs`` and so on, instead of the already rendered input; ``name`` is
+  gone. Render the input by including Django's template, as the shipped
+  template does:
+
+  .. code-block:: html+django
+
+      {% spaceless %}
+        <div class="clear-holder">{% include "django/forms/widgets/input.html" %}<span class="clear-helper hidden">X</span></div>
+      {% endspaceless %}
+
 2.0.0 (2026-11-14)
 ~~~~~~~~~~~~~~~~~~
 
