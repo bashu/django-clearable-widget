@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "es2020",
+    "lib": ["es2020", "dom"],
+    "types": [],
+    "rootDir": "src/clearable_widget/static/clearable_widget/ts",
+    "outDir": "src/clearable_widget/static/clearable_widget/js"
+  },
+  "include": ["src/clearable_widget/static/clearable_widget/ts/*.ts"]
+}

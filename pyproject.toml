@@ -54,6 +54,7 @@ dev = [
 [tool.hatch]
 metadata.hooks.fancy-pypi-readme.content-type = "text/x-rst"
 metadata.hooks.fancy-pypi-readme.fragments = [ { path = "PYPIREADME.rst" }, { text = "\n" }, { path = "CHANGES.rst" } ]
+build.exclude = [ "src/clearable_widget/static/clearable_widget/ts" ]
 # Compiled translations are git-ignored, so they must be forced into the distributions.
 build.artifacts = [ "src/clearable_widget/locale/**/*.mo" ]
 build.targets.wheel.packages = [ "src/clearable_widget" ]
