@@ -1,6 +1,14 @@
 Changes
 -------
 
+Unreleased
+~~~~~~~~~~
+
+* With ``DEBUG = True`` the widget's form media now loads the readable
+  ``clearable.js`` and ``clearable.css`` instead of the minified files, which
+  are still used otherwise. The bundled ``clearable_widget_js.html`` and
+  ``clearable_widget_css.html`` templates keep loading the minified files.
+
 3.0.0 (2026-12-01)
 ~~~~~~~~~~~~~~~~~~
 
