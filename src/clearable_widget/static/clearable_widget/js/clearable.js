@@ -15,13 +15,15 @@
         helper.hidden = true;
         field.value = "";
         field.focus();
-        const form = field.closest("form");
-        if (form) {
-            form.dispatchEvent(new CustomEvent("cleared.clearable", {
-                detail: field,
-                bubbles: true,
-            }));
-        }
+        // As for a user edit, so listeners on the field see the new value;
+        // cleared.clearable last, after they have run. All bubble, so they
+        // also reach the form, and the document when there is no form.
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+        field.dispatchEvent(new CustomEvent("cleared.clearable", {
+            detail: field,
+            bubbles: true,
+        }));
     };
     const handleEdit = (event) => {
         if (!(event.target instanceof HTMLInputElement)) {

@@ -1,8 +1,8 @@
 Changes
 -------
 
-Unreleased
-~~~~~~~~~~
+4.0.0 (2026-12-15)
+~~~~~~~~~~~~~~~~~~
 
 * With ``DEBUG = True`` the widget's form media now loads the readable
   ``clearable.js`` and ``clearable.css`` instead of the minified files, which
@@ -22,6 +22,13 @@ Unreleased
   input types, and of fields on pages with a larger font: the field now keeps
   room for the control whatever its type, and the control is placed over the
   field's right end with sizes in ``em`` instead of fixed pixel offsets.
+* Clearing a field with the clear control now dispatches ``input`` and
+  ``change`` on the field, as a user edit would, so listeners on the field
+  see the empty value.
+* **Backwards incompatible** for code that checks ``event.target`` of
+  ``cleared.clearable``: the event is now dispatched on the field instead of
+  its form. It still bubbles to the form, with the field as ``detail``, and
+  is now dispatched for fields outside a form too.
 
 3.0.0 (2026-12-01)
 ~~~~~~~~~~~~~~~~~~
