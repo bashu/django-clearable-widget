@@ -11,6 +11,13 @@ Unreleased
 * Fixed the clear control emptying ``readonly`` and ``disabled`` fields: it is
   no longer shown for them and does nothing if the field became read-only
   after the page loaded.
+* Fixed the clear control in fields added after page load, such as rows
+  added with "Add another" in a Django admin inline: the clone was taken for
+  an already bound field and had no event handlers. The script now listens
+  on the document instead of binding each field, so such fields work without
+  any call. ``window.clearable(element)`` now only updates the visibility of
+  the clear controls, for values set by a script. The script no longer sets
+  the ``data-clearable-bound`` attribute.
 
 3.0.0 (2026-12-01)
 ~~~~~~~~~~~~~~~~~~

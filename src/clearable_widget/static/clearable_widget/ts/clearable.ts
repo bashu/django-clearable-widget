@@ -14,49 +14,63 @@ interface Window {
         helper.hidden = !field.value || !editable(field);
     };
 
-    const bind = (field: HTMLInputElement): void => {
-        const holder = field.parentNode;
-        if (!holder) {
+    const clear = (field: HTMLInputElement, helper: HTMLButtonElement): void => {
+        // The field may have become readonly or disabled since the last toggle.
+        if (!editable(field)) {
+            toggle(field, helper);
             return;
         }
-        const helper = holder.querySelector<HTMLButtonElement>(".clear-helper");
-        if (!helper || field.dataset.clearableBound) {
+        helper.hidden = true;
+        field.value = "";
+        field.focus();
+        const form = field.closest("form");
+        if (form) {
+            form.dispatchEvent(
+                new CustomEvent<HTMLInputElement>("cleared.clearable", {
+                    detail: field,
+                    bubbles: true,
+                }),
+            );
+        }
+    };
+
+    const handleEdit = (event: Event): void => {
+        if (!(event.target instanceof HTMLInputElement)) {
             return;
         }
-        field.dataset.clearableBound = "true";
+        // Only the holder's own field: a cloned formset row renames it, so it
+        // is found by its place in the holder, not by its name.
+        const holder = event.target.closest(".clear-holder");
+        const helper = holder?.querySelector<HTMLButtonElement>(".clear-helper");
+        if (helper && holder?.querySelector("input") === event.target) {
+            toggle(event.target, helper);
+        }
+    };
 
-        helper.addEventListener("click", () => {
-            // The field may have become readonly or disabled since the last toggle.
-            if (!editable(field)) {
-                toggle(field, helper);
-                return;
-            }
-            helper.hidden = true;
-            field.value = "";
-            field.focus();
-            const form = field.closest("form");
-            if (form) {
-                form.dispatchEvent(
-                    new CustomEvent<HTMLInputElement>("cleared.clearable", {
-                        detail: field,
-                        bubbles: true,
-                    }),
-                );
-            }
-        });
-
-        ["keyup", "change", "input"].forEach((type) => {
-            field.addEventListener(type, () => toggle(field, helper));
-        });
-
-        // Match the helper's visibility to the field's initial value, since
-        // it otherwise stays hidden (per the "hidden" attribute in the markup)
-        // until the user's first keystroke -- wrong for pre-filled fields.
-        toggle(field, helper);
+    const handleClick = (event: Event): void => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+        const helper = event.target.closest<HTMLButtonElement>(".clear-helper");
+        const field = helper?.closest(".clear-holder")?.querySelector("input");
+        if (helper && field) {
+            clear(field, helper);
+        }
     };
 
     const clearable = (root?: ParentNode): void => {
-        (root ?? document).querySelectorAll<HTMLInputElement>(".clear-holder input").forEach(bind);
+        const scope = root ?? document;
+        const holders = Array.from(scope.querySelectorAll(".clear-holder"));
+        if (scope instanceof Element && scope.matches(".clear-holder")) {
+            holders.push(scope);
+        }
+        holders.forEach((holder) => {
+            const field = holder.querySelector("input");
+            const helper = holder.querySelector<HTMLButtonElement>(".clear-helper");
+            if (field && helper) {
+                toggle(field, helper);
+            }
+        });
     };
 
     const ready = (callback: () => void): void => {
@@ -67,9 +81,15 @@ interface Window {
         }
     };
 
+    // Listen on the document rather than on each field and control, so fields
+    // added after page load (cloned formset rows, ajax) work without binding.
+    ["input", "change", "keyup"].forEach((type) => document.addEventListener(type, handleEdit));
+    document.addEventListener("click", handleClick);
+
+    // Show the control of pre-filled fields: the markup renders it hidden.
     ready(() => clearable());
 
-    // Exposed so consumers can (re-)bind fields added after page load, e.g.
-    // a formset row inserted via AJAX: clearable(newRowElement).
+    // Exposed for pages that set a field's value from a script, which fires no
+    // input event, e.g. window.clearable(row) after filling in a row.
     window.clearable = clearable;
 })();
