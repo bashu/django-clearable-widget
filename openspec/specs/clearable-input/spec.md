@@ -74,15 +74,6 @@ is true at the time the media is built, and the minified files otherwise.
 - **WHEN** `ManifestStaticFilesStorage` is configured, `DEBUG` is `False` and static files are collected
 - **THEN** the media URLs use the hashed file names from the manifest
 
-### Requirement: Standalone include templates
-The package SHALL keep providing `clearable_widget/clearable_widget_css.html`
-and `clearable_widget/clearable_widget_js.html`, which include the widget's CSS
-and JS on pages that do not render `{{ form.media }}`.
-
-#### Scenario: Including assets manually
-- **WHEN** a page includes both templates
-- **THEN** it links the same CSS and JS files the widget declares as media
-
 ### Requirement: Accessible clear control
 The clear control SHALL be operable from the keyboard, SHALL NOT submit the
 form it is in, and SHALL expose a translatable accessible name ("Clear" in
