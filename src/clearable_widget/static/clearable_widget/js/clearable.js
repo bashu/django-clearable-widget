@@ -69,7 +69,7 @@
     };
     // Listen on the document rather than on each field and control, so fields
     // added after page load (cloned formset rows, ajax) work without binding.
-    ["input", "change", "keyup"].forEach((type) => document.addEventListener(type, handleEdit));
+    ["input", "change"].forEach((type) => document.addEventListener(type, handleEdit));
     document.addEventListener("click", handleClick);
     // Show the control of pre-filled fields: the markup renders it hidden.
     ready(() => clearable());
