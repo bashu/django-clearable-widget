@@ -1,12 +1,12 @@
 .clear-holder {
+  position: relative;
   vertical-align: middle;
   display: inline-block;
 }
 
-.clear-holder input[type="text"],
-.clear-holder input[type="password"],
-.clear-holder input[type="search"] {
-  padding-right: 24px;
+/* Room for the control, whatever the input type; em, so it follows the font. */
+.clear-holder > input:not([type="hidden"]) {
+  padding-right: 1.5em;
 }
 
 .clear-helper {
@@ -14,18 +14,22 @@
   border: 0;
   background: none;
   padding: 0;
-  font: inherit;
+  /* No font: inherit - an input does not inherit the page's font size, and
+     the control's em width must match the field's em padding. */
+  font-family: inherit;
   color: inherit;
   cursor: pointer;
-  display: inline-block;
   font-weight: normal;
-  vertical-align: middle;
   text-align: center;
-  margin-left: -27px;
-  width: 24px;
+  /* Over the right end of the field, the field's full height. */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 1.5em;
 }
 
-/* The display rule above would otherwise override the hidden attribute. */
+/* Keep the hidden attribute effective if a page sets display on the control. */
 .clear-helper[hidden] {
   display: none;
 }

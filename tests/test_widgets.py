@@ -75,14 +75,23 @@ def test_import_before_collectstatic(settings: Settings, tmp_path: Path) -> None
     importlib.reload(widgets)
 
 
-def test_media_urls() -> None:
+@pytest.mark.parametrize(
+    ("debug", "suffix"),
+    [
+        pytest.param(True, "", id="debug"),
+        pytest.param(False, ".min", id="production"),
+    ],
+)
+def test_media_urls(settings: Settings, debug: bool, suffix: str) -> None:  # noqa: FBT001
+    settings.DEBUG = debug
+
     media = f"{ClearableInput().media}"
 
     assert (
-        '<link href="/static/clearable_widget/css/clearable.min.css" media="screen"'
+        f'<link href="/static/clearable_widget/css/clearable{suffix}.css" media="screen"'  # noqa: E501
         in media
     )
-    assert '<script src="/static/clearable_widget/js/clearable.min.js">' in media
+    assert f'<script src="/static/clearable_widget/js/clearable{suffix}.js">' in media
 
 
 def test_media_urls_with_manifest_storage(settings: Settings, tmp_path: Path) -> None:

@@ -79,6 +79,11 @@ field's widget, for example:
 
         field = forms.CharField(widget=ClearableInput)
 
+Fields added after the page loaded, such as rows added in a Django admin
+inline, work without extra code. A page that sets a field's value from a
+script calls ``window.clearable(element)`` to update the clear controls inside
+``element``.
+
 Please see ``example`` application. This application is used to
 manually test the functionalities of this package. This also serves as
 a good example.

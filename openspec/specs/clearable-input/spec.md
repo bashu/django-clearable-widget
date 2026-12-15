@@ -57,26 +57,22 @@ collected.
 - **THEN** `django.setup()` and importing `clearable_widget` succeed
 
 ### Requirement: Declared static assets
-The widget SHALL declare its minified CSS (media `screen`) and JS as form media,
-with URLs resolved through the configured static files storage when the media is
-rendered.
+The widget SHALL declare its CSS (media `screen`) and its JS as form media,
+with URLs resolved through the configured static files storage when the media
+is rendered. Both SHALL be the unminified files when Django's `DEBUG` setting
+is true at the time the media is built, and the minified files otherwise.
 
 #### Scenario: Media rendered with default storage
-- **WHEN** a form using the widget renders `{{ form.media }}` with `STATIC_URL = "/static/"`
+- **WHEN** a form using the widget renders `{{ form.media }}` with `STATIC_URL = "/static/"` and `DEBUG = False`
 - **THEN** the output links `/static/clearable_widget/css/clearable.min.css` for `screen` and `/static/clearable_widget/js/clearable.min.js`
+
+#### Scenario: Media rendered in debug mode
+- **WHEN** a form using the widget renders `{{ form.media }}` with `STATIC_URL = "/static/"` and `DEBUG = True`
+- **THEN** the output links `/static/clearable_widget/css/clearable.css` for `screen` and `/static/clearable_widget/js/clearable.js`
 
 #### Scenario: Media rendered with manifest storage
 - **WHEN** `ManifestStaticFilesStorage` is configured, `DEBUG` is `False` and static files are collected
 - **THEN** the media URLs use the hashed file names from the manifest
-
-### Requirement: Standalone include templates
-The package SHALL keep providing `clearable_widget/clearable_widget_css.html`
-and `clearable_widget/clearable_widget_js.html`, which include the widget's CSS
-and JS on pages that do not render `{{ form.media }}`.
-
-#### Scenario: Including assets manually
-- **WHEN** a page includes both templates
-- **THEN** it links the same CSS and JS files the widget declares as media
 
 ### Requirement: Accessible clear control
 The clear control SHALL be operable from the keyboard, SHALL NOT submit the
@@ -92,9 +88,10 @@ English). Its visible icon SHALL be hidden from assistive technology.
 - **THEN** the field is emptied, focus moves to the field and the form is not submitted
 
 ### Requirement: Clear control visibility
-The clear control SHALL be shown only while the field has a value, using the
-`hidden` attribute, so a hidden control is also out of the tab order and the
-accessibility tree.
+The clear control SHALL be shown only while the field has a value and is
+neither `readonly` nor `disabled`, using the `hidden` attribute, so a hidden
+control is also out of the tab order and the accessibility tree. Activating
+the control SHALL NOT empty a `readonly` or `disabled` field.
 
 #### Scenario: Pre-filled field on page load
 - **WHEN** a page loads with the field pre-filled
@@ -104,6 +101,14 @@ accessibility tree.
 - **WHEN** the user clears the field by typing or with the clear button
 - **THEN** the clear button gets the `hidden` attribute
 
+#### Scenario: Pre-filled readonly or disabled field
+- **WHEN** a page loads with the field pre-filled and `readonly` or `disabled`
+- **THEN** the clear button has the `hidden` attribute
+
+#### Scenario: Field made readonly after page load
+- **WHEN** a pre-filled field becomes `readonly` or `disabled` after the page loaded and the user activates the still visible clear button
+- **THEN** the field keeps its value and the clear button gets the `hidden` attribute
+
 ### Requirement: No global style side effects
 The widget's stylesheet SHALL only style elements of the widget itself and
 SHALL NOT define rules for generic class names such as `.hidden`.
@@ -111,3 +116,44 @@ SHALL NOT define rules for generic class names such as `.hidden`.
 #### Scenario: Page with its own hidden class
 - **WHEN** a page including the widget's CSS uses an element with class `hidden` outside the widget
 - **THEN** the widget's stylesheet applies no rule to that element
+
+### Requirement: Fields added after page load
+The clear control of a field added to the page after load (for example, a
+formset row cloned by the Django admin, or markup inserted by ajax) SHALL
+behave as for a field present on load, without the page calling anything.
+
+#### Scenario: Admin inline row added
+- **WHEN** the user clicks "Add another" in a Django admin inline whose field uses the widget, and types into the new row's field
+- **THEN** the new row's clear button loses the `hidden` attribute
+- **AND** activating it empties the field, moves focus to it and dispatches `cleared.clearable` once
+
+#### Scenario: Cloned row on another page
+- **WHEN** a page clones a row holding the widget, renames its fields and inserts it, without calling anything
+- **THEN** typing into the clone's field shows its clear button and activating it empties the clone's field only
+
+### Requirement: Refreshing clear controls
+The script SHALL expose `window.clearable(root)`, which updates the
+visibility of the clear controls inside `root` (the whole document when
+omitted) to their fields' current values.
+
+#### Scenario: Value set by a script
+- **WHEN** a page sets a field's value from a script and calls `window.clearable(row)`
+- **THEN** the field's clear button matches the new value
+
+### Requirement: Clearing notifies listeners
+When the clear control empties a field, it SHALL dispatch on the field, in this
+order, bubbling `input` and `change` events and then a bubbling
+`cleared.clearable` custom event whose `detail` is the field.
+
+#### Scenario: Field inside a form
+- **WHEN** the user activates the clear control of a field inside a form
+- **THEN** listeners on the field receive `input`, `change` and `cleared.clearable`, once each and in that order
+- **AND** a `cleared.clearable` listener on the form receives the event with the field as `detail`
+
+#### Scenario: Field outside a form
+- **WHEN** the user activates the clear control of a field that is not inside a form
+- **THEN** a `cleared.clearable` listener on the document receives the event with the field as `detail`
+
+#### Scenario: Field not editable
+- **WHEN** the clear control is activated on a field that is `readonly` or `disabled`
+- **THEN** no `input`, `change` or `cleared.clearable` event is dispatched

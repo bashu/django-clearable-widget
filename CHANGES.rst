@@ -1,6 +1,35 @@
 Changes
 -------
 
+4.0.0 (2026-12-15)
+~~~~~~~~~~~~~~~~~~
+
+* With ``DEBUG = True`` the widget's form media now loads the readable
+  ``clearable.js`` and ``clearable.css`` instead of the minified files, which
+  are still used otherwise. The bundled ``clearable_widget_js.html`` and
+  ``clearable_widget_css.html`` templates keep loading the minified files.
+* Fixed the clear control emptying ``readonly`` and ``disabled`` fields: it is
+  no longer shown for them and does nothing if the field became read-only
+  after the page loaded.
+* Fixed the clear control in fields added after page load, such as rows
+  added with "Add another" in a Django admin inline: the clone was taken for
+  an already bound field and had no event handlers. The script now listens
+  on the document instead of binding each field, so such fields work without
+  any call. ``window.clearable(element)`` now only updates the visibility of
+  the clear controls, for values set by a script. The script no longer sets
+  the ``data-clearable-bound`` attribute.
+* Fixed the clear control overlapping the text of ``email``, ``url`` and other
+  input types, and of fields on pages with a larger font: the field now keeps
+  room for the control whatever its type, and the control is placed over the
+  field's right end with sizes in ``em`` instead of fixed pixel offsets.
+* Clearing a field with the clear control now dispatches ``input`` and
+  ``change`` on the field, as a user edit would, so listeners on the field
+  see the empty value.
+* **Backwards incompatible** for code that checks ``event.target`` of
+  ``cleared.clearable``: the event is now dispatched on the field instead of
+  its form. It still bubbles to the form, with the field as ``detail``, and
+  is now dispatched for fields outside a form too.
+
 3.0.0 (2026-12-01)
 ~~~~~~~~~~~~~~~~~~
 
