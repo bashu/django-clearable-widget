@@ -18,6 +18,10 @@ Unreleased
   any call. ``window.clearable(element)`` now only updates the visibility of
   the clear controls, for values set by a script. The script no longer sets
   the ``data-clearable-bound`` attribute.
+* Fixed the clear control overlapping the text of ``email``, ``url`` and other
+  input types, and of fields on pages with a larger font: the field now keeps
+  room for the control whatever its type, and the control is placed over the
+  field's right end with sizes in ``em`` instead of fixed pixel offsets.
 
 3.0.0 (2026-12-01)
 ~~~~~~~~~~~~~~~~~~
