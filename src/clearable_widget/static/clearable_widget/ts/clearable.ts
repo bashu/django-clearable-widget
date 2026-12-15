@@ -8,8 +8,10 @@ interface Window {
 }
 
 (() => {
+    const editable = (field: HTMLInputElement): boolean => !field.readOnly && !field.disabled;
+
     const toggle = (field: HTMLInputElement, helper: HTMLButtonElement): void => {
-        helper.hidden = !field.value;
+        helper.hidden = !field.value || !editable(field);
     };
 
     const bind = (field: HTMLInputElement): void => {
@@ -24,6 +26,11 @@ interface Window {
         field.dataset.clearableBound = "true";
 
         helper.addEventListener("click", () => {
+            // The field may have become readonly or disabled since the last toggle.
+            if (!editable(field)) {
+                toggle(field, helper);
+                return;
+            }
             helper.hidden = true;
             field.value = "";
             field.focus();

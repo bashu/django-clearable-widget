@@ -8,6 +8,9 @@ Unreleased
   ``clearable.js`` and ``clearable.css`` instead of the minified files, which
   are still used otherwise. The bundled ``clearable_widget_js.html`` and
   ``clearable_widget_css.html`` templates keep loading the minified files.
+* Fixed the clear control emptying ``readonly`` and ``disabled`` fields: it is
+  no longer shown for them and does nothing if the field became read-only
+  after the page loaded.
 
 3.0.0 (2026-12-01)
 ~~~~~~~~~~~~~~~~~~

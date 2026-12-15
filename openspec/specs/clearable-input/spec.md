@@ -88,9 +88,10 @@ English). Its visible icon SHALL be hidden from assistive technology.
 - **THEN** the field is emptied, focus moves to the field and the form is not submitted
 
 ### Requirement: Clear control visibility
-The clear control SHALL be shown only while the field has a value, using the
-`hidden` attribute, so a hidden control is also out of the tab order and the
-accessibility tree.
+The clear control SHALL be shown only while the field has a value and is
+neither `readonly` nor `disabled`, using the `hidden` attribute, so a hidden
+control is also out of the tab order and the accessibility tree. Activating
+the control SHALL NOT empty a `readonly` or `disabled` field.
 
 #### Scenario: Pre-filled field on page load
 - **WHEN** a page loads with the field pre-filled
@@ -99,6 +100,14 @@ accessibility tree.
 #### Scenario: Field emptied
 - **WHEN** the user clears the field by typing or with the clear button
 - **THEN** the clear button gets the `hidden` attribute
+
+#### Scenario: Pre-filled readonly or disabled field
+- **WHEN** a page loads with the field pre-filled and `readonly` or `disabled`
+- **THEN** the clear button has the `hidden` attribute
+
+#### Scenario: Field made readonly after page load
+- **WHEN** a pre-filled field becomes `readonly` or `disabled` after the page loaded and the user activates the still visible clear button
+- **THEN** the field keeps its value and the clear button gets the `hidden` attribute
 
 ### Requirement: No global style side effects
 The widget's stylesheet SHALL only style elements of the widget itself and
