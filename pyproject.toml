@@ -4,7 +4,7 @@ requires = [ "hatch-fancy-pypi-readme>=24.1", "hatchling>=1.27" ]
 
 [project]
 name = "django-clearable-widget"
-version = "4.0.0"
+version = "4.0.1"
 description = "Custom widget to add a (x) clear button to your input fields"
 license = "BSD-3-Clause"
 license-files = [ "LICENSE" ]
@@ -149,6 +149,10 @@ lint.isort.sections.django = [ "django" ]
 # ==== pyproject-fmt ====
 [tool.pyproject-fmt]
 keep_full_version = true
+
+# ==== bandit ====
+[tool.bandit]
+exclude_dirs = [ "example", "tests" ]
 
 # ==== mypy ====
 [tool.mypy]
