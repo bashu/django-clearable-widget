@@ -1,6 +1,15 @@
 Changes
 -------
 
+4.0.1 (2026-12-16)
+~~~~~~~~~~~~~~~~~~
+
+* The script binds each field again instead of listening on the document, as
+  before 4.0.0: ``window.clearable(element)`` binds the fields inside
+  ``element`` that are not bound yet and marks them with the
+  ``data-clearable-bound`` attribute. A page that adds fields after load calls
+  it for them.
+
 4.0.0 (2026-12-15)
 ~~~~~~~~~~~~~~~~~~
 
@@ -11,13 +20,6 @@ Changes
 * Fixed the clear control emptying ``readonly`` and ``disabled`` fields: it is
   no longer shown for them and does nothing if the field became read-only
   after the page loaded.
-* Fixed the clear control in fields added after page load, such as rows
-  added with "Add another" in a Django admin inline: the clone was taken for
-  an already bound field and had no event handlers. The script now listens
-  on the document instead of binding each field, so such fields work without
-  any call. ``window.clearable(element)`` now only updates the visibility of
-  the clear controls, for values set by a script. The script no longer sets
-  the ``data-clearable-bound`` attribute.
 * Fixed the clear control overlapping the text of ``email``, ``url`` and other
   input types, and of fields on pages with a larger font: the field now keeps
   room for the control whatever its type, and the control is placed over the
