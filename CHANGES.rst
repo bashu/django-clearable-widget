@@ -1,6 +1,11 @@
 Changes
 -------
 
+4.0.2 (2026-12-31)
+~~~~~~~~~~~~~~~~~~
+
+* The project is no longer maintained, added a notice to the README.
+
 4.0.1 (2026-12-16)
 ~~~~~~~~~~~~~~~~~~
 
