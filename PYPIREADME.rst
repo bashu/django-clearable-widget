@@ -1,6 +1,12 @@
 django-clearable-widget
 =======================
 
+.. warning::
+
+    **This project is no longer maintained.** The last version works with
+    Django 5.2 - 6.1. For new projects try Django's built-in
+    ``forms.SearchInput``: most browsers show a clear button in it.
+
 .. image:: https://badge.fury.io/py/django-clearable-widget.svg
     :target: https://badge.fury.io/py/django-clearable-widget
 
